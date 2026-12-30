@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机房环境检测</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#eef2f7;color:#1f2937;font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.6;padding:20px 12px 50px}
+  .wrap{max-width:820px;margin:0 auto}
+  h1{font-size:22px;text-align:center;font-weight:600;letter-spacing:1px;margin-bottom:4px}
+  .sub{text-align:center;color:#6b7280;font-size:13px;margin-bottom:20px}
+  .card{background:#fff;border:1px solid #dde3ec;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+  .card h2{font-size:15px;font-weight:600;margin-bottom:12px;padding-left:9px;border-left:3px solid #2563eb;line-height:1.3}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  td{padding:7px 6px;border-bottom:1px solid #f0f3f8;vertical-align:top}
+  td:first-child{color:#6b7280;width:172px}
+  tr:last-child td{border-bottom:none}
+  .ok{color:#15803d;font-weight:600}
+  .no{color:#c0392b;font-weight:600}
+  .warn{color:#b45309;font-weight:600}
+  .verdict{border-radius:12px;padding:18px 20px;font-size:15px;text-align:center;font-weight:600;margin-bottom:14px}
+  .v-ok{background:#e8f7ee;border:1px solid #a7dcbb;color:#15803d}
+  .v-mid{background:#fff8e6;border:1px solid #f2dfae;color:#8a5a00}
+  .v-bad{background:#fdecea;border:1px solid #f3b8b0;color:#c0392b}
+  .verdict .small{display:block;font-size:13px;font-weight:400;margin-top:8px;line-height:1.7}
+  code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:13px;font-family:Consolas,monospace}
+  .foot{text-align:center;color:#9aa3af;font-size:12px;margin-top:24px;line-height:1.9}
+  .foot a{color:#2563eb;text-decoration:none}
+  .big{font-size:19px;font-weight:600;color:#111827}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>机房环境检测</h1>
+  <p class="sub">打开这个页面，它会自己检查这台电脑能不能跑象棋、五子棋和益智游戏</p>
+
+  <div id="verdict" class="verdict"><span class="small">正在检测…</span></div>
+
+  <div class="card">
+    <h2>浏览器信息</h2>
+    <table>
+      <tr><td>浏览器</td><td id="browser">-</td></tr>
+      <tr><td>版本号</td><td id="version" class="big">-</td></tr>
+      <tr><td>内核版本</td><td id="engine">-</td></tr>
+      <tr><td>操作系统</td><td id="os">-</td></tr>
+      <tr><td>完整标识</td><td id="ua" style="word-break:break-all;font-size:12px;color:#6b7280">-</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>屏幕环境（决定棋盘会不会被截断）</h2>
+    <table>
+      <tr><td>屏幕分辨率</td><td id="screen">-</td></tr>
+      <tr><td>浏览器可用区域</td><td id="viewport">-</td></tr>
+      <tr><td>显示缩放</td><td id="dpr">-</td></tr>
+      <tr><td>棋盘宽度建议</td><td id="boardfit">-</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>关键功能支持情况</h2>
+    <table id="features">
+    </table>
+  </div>
+
+  <p class="foot">
+    把这个页面在几台学生机上分别打开，结果一致就说明整批机器情况相同<br>
+    <a href="./">返回首页</a>　·　地址：zcbtest.ccwu.cc/check.html
+  </p>
+
+</div>
+
+<script>
+(function(){
+  var ua = navigator.userAgent;
+  var miss = [];
+  var major = 0, name = '未知浏览器';
+
+  /* ---------- 浏览器识别 ---------- */
+  var m;
+  if ((m = ua.match(/Edg(?:e|A|iOS)?\/([\d.]+)/))) { name = 'Microsoft Edge'; major = parseInt(m[1], 10); }
+  else if ((m = ua.match(/OPR\/([\d.]+)/))) { name = 'Opera'; major = parseInt(m[1], 10); }
+  else if ((m = ua.match(/QQBrowser\/([\d.]+)/))) { name = 'QQ 浏览器'; major = parseInt(m[1], 10); }
+  else if ((m = ua.match(/(?:360SE|360EE)\/([\d.]+)/))) { name = '360 浏览器'; major = parseInt(m[1], 10); }
+  else if ((m = ua.match(/Chrome\/([\d.]+)/))) { name = 'Google Chrome'; major = parseInt(m[1], 10); }
+  else if ((m = ua.match(/Firefox\/([\d.]+)/))) { name = 'Mozilla Firefox'; major = parseInt(m[1], 10); }
+  else if (/MSIE (\d+)/.test(ua) || /Trident\//.test(ua)) { name = 'Internet Explorer'; major = 11; }
+
+  var fullVer = '-';
+  if (m && m[1]) { fullVer = m[1]; }
+  var engineVer = '-';
+  var em = ua.match(/(?:Chrome|Firefox|Trident)\/([\d.]+)/);
+  if (em) { engineVer = em[1]; }
+
+  document.getElementById('browser').innerHTML = name;
+  document.getElementById('version').innerHTML = fullVer;
+  document.getElementById('engine').innerHTML = engineVer + (name.indexOf('Edge') >= 0 || name === 'Google Chrome' ? '（Chromium 内核）' : '');
+  document.getElementById('ua').innerHTML = ua;
+
+  var osName = '未知';
+  if (/Windows NT 10/.test(ua)) { osName = 'Windows 10 / 11'; }
+  else if (/Windows NT 6\.1/.test(ua)) { osName = 'Windows 7'; }
+  else if (/Windows NT 6\.3/.test(ua)) { osName = 'Windows 8.1'; }
+  else if (/Windows NT 6\.2/.test(ua)) { osName = 'Windows 8'; }
+  else if (/Mac OS X/.test(ua)) { osName = 'macOS'; }
+  else if (/Android/.test(ua)) { osName = 'Android'; }
+  else if (/iPhone|iPad/.test(ua)) { osName = 'iOS'; }
+  var bit = /WOW64|Win64|x64/.test(ua) ? ' 64 位' : ' 32 位';
+  document.getElementById('os').innerHTML = osName + bit;
+
+  /* ---------- 屏幕环境 ---------- */
+  var sw = screen.width, sh = screen.height;
+  var vw = document.documentElement.clientWidth;
+  var vh = document.documentElement.clientHeight;
+  var dpr = window.devicePixelRatio || 1;
+
+  document.getElementById('screen').innerHTML = sw + ' × ' + sh + ' 像素';
+  document.getElementById('viewport').innerHTML = vw + ' × ' + vh + ' 像素';
+  document.getElementById('dpr').innerHTML = dpr + ' 倍' + (dpr > 1.05 ? '（系统或浏览器放大了，文字更大但可用空间更小）' : '（正常 100%）');
+
+  /* 象棋棋盘适配：按高度算能放下多宽的棋盘 */
+  var fitH = Math.min(521, Math.floor((vh - 150) * 0.903), vw - 40);
+  var fitHtml = '';
+  if (vh >= 700) {
+    fitHtml = '<span class="ok">' + fitH + ' 像素宽' + (fitH >= 400 ? '，棋盘能完整显示' : '，棋盘偏小但完整') + '</span>';
+  } else if (vh >= 560) {
+    fitHtml = '<span class="warn">' + fitH + ' 像素（偏小，建议把浏览器缩放调回 100%）</span>';
+  } else {
+    fitHtml = '<span class="no">' + fitH + ' 像素（太窄，棋盘会被挤得很小，建议提高分辨率）</span>';
+  }
+  document.getElementById('boardfit').innerHTML = fitHtml;
+
+  /* ---------- 功能检测 ---------- */
+  function css(sup){ try { return window.CSS && CSS.supports ? CSS.supports(sup) : false; } catch(e){ return false; } }
+  function has(fn){ try { return !!fn(); } catch(e){ return false; } }
+
+  var checks = [
+    ['基础脚本（ES6）', has(function(){ eval('let a=1; const b=2; `x${a}`'); return true; }),
+      '所有游戏的最低要求'],
+    ['模块化脚本（ES Module）', 'noModule' in document.createElement('script'),
+      '五子棋引擎按模块加载'],
+    ['async / await', has(function(){ eval('(async function(){ await 1 })'); return true; }),
+      '页面数据加载'],
+    ['可选链 ?.（Chrome 80+）', has(function(){ eval('var o={}; o?.x'); return true; }),
+      '新版项目常用写法'],
+    ['空值合并 ??（Chrome 80+）', has(function(){ eval('var x=null ?? 1'); return true; }),
+      '新版项目常用写法'],
+    ['Array.at（Chrome 92+）', has(function(){ return typeof [].at === 'function'; }),
+      '个别项目用到'],
+    ['structuredClone（Chrome 98+）', has(function(){ return typeof structuredClone === 'function'; }),
+      '较新的项目用来复制数据，缺了会报错'],
+    ['CSS 网格 Grid', css('display:grid'),
+      '页面布局基础'],
+    ['CSS 弹性间距 gap', has(function(){
+        var box = document.createElement('div');
+        box.style.cssText = 'display:flex;position:absolute;left:-9999px;gap:20px';
+        var a = document.createElement('i'), b = document.createElement('i');
+        a.style.cssText = b.style.cssText = 'width:10px;height:10px;display:block';
+        box.appendChild(a); box.appendChild(b);
+        document.body.appendChild(box);
+        var gap = b.getBoundingClientRect().left - a.getBoundingClientRect().left - 10;
+        document.body.removeChild(box);
+        return gap > 15;
+      }),
+      '卡片间距，缺了会挤在一起'],
+    ['CSS aspect-ratio（Chrome 88+）', css('aspect-ratio:1/1'),
+      '象棋棋盘按比例自适应'],
+    ['CSS min() / clamp()', css('width:min(1px,2px)'),
+      '棋盘宽度自适应'],
+    ['CSS :has()（Chrome 105+）', css(':has(*)'),
+      '个别新项目用到，缺了样式会乱'],
+    ['Canvas 画布', has(function(){ return !!document.createElement('canvas').getContext; }),
+      '棋盘、五子棋渲染'],
+    ['本地存储 localStorage', has(function(){ localStorage.setItem('t','1'); localStorage.removeItem('t'); return true; }),
+      '保存分数和练习进度'],
+    ['Web Worker', typeof Worker !== 'undefined',
+      '五子棋 AI 在后台计算'],
+    ['语音合成（朗读）', 'speechSynthesis' in window,
+      '吟诗朗读、汉字听写需要'],
+    ['音频 AudioContext', !!(window.AudioContext || window.webkitAudioContext),
+      '游戏音效'],
+    ['ResizeObserver', typeof ResizeObserver !== 'undefined',
+      '窗口变化时重新排版'],
+    ['Intl.Segmenter（中文分词）', typeof Intl !== 'undefined' && !!Intl.Segmenter,
+      '个别语文工具用到'],
+    ['WebP 图片', has(function(){ var i=new Image(); return i.decode !== undefined; }),
+      '图片格式支持']
+  ];
+
+  var html = '';
+  var okCount = 0, essentialFail = 0;
+  var essential = { '基础脚本（ES6）':1, 'CSS 网格 Grid':1, 'Canvas 画布':1, '本地存储 localStorage':1 };
+  for (var i = 0; i < checks.length; i++) {
+    var label = checks[i][0], pass = checks[i][1], why = checks[i][2];
+    if (pass) { okCount++; }
+    else {
+      miss.push(label);
+      if (essential[label]) { essentialFail++; }
+    }
+    html += '<tr><td>' + label + '</td><td>' +
+            (pass ? '<span class="ok">支持</span>' : '<span class="no">不支持</span>') +
+            ' <span style="color:#9aa3af;font-size:12px">｜' + why + '</span></td></tr>';
+  }
+  document.getElementById('features').innerHTML = html;
+
+  /* ---------- 结论 ---------- */
+  var v = document.getElementById('verdict');
+  var isIE = (name === 'Internet Explorer');
+  var tplOk = '这台电脑<strong>完全没问题</strong>';
+  var tplMid = '这台电脑<strong>基本能用，但有短板</strong>';
+  var tplBad = '这台电脑<strong>跑不动新项目</strong>';
+
+  if (isIE) {
+    v.className = 'verdict v-bad';
+    v.innerHTML = tplBad + '<span class="small">检测到 Internet Explorer，它无法运行这些游戏。请改用 Edge 或 Chrome 打开本页。</span>';
+  } else if (essentialFail > 0) {
+    v.className = 'verdict v-bad';
+    v.innerHTML = tplBad + '<span class="small">缺少基础能力：' + miss.slice(0, 3).join('、') +
+      '。建议升级浏览器后再使用。</span>';
+  } else if (miss.length === 0) {
+    v.className = 'verdict v-ok';
+    v.innerHTML = tplOk + '<span class="small">' + checks.length + ' 项检测全部通过，象棋、五子棋、益智游戏和后续要加的学习工具都能正常跑。</span>';
+  } else {
+    v.className = 'verdict v-mid';
+    v.innerHTML = tplMid + '<span class="small">通过 ' + okCount + ' / ' + checks.length +
+      ' 项。缺少：' + miss.join('、') + '。<br>现有的象棋、五子棋、益智游戏不受影响；' +
+      '以后加学习类项目时，我会避开这些特性。</span>';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机房活动站</title>
+<style>
+  /* 教师可改区：主色/辅色在这里换 */
+  :root {
+    --primary: #1F4E79;   /* 主色 */
+    --accent:  #C55A11;   /* 强调色（少量用） */
+    --header-bg: #D9E2F3; /* 表头/卡头底色 */
+    --muted:   #595959;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "SimSun", sans-serif;
+    background: #F2F5FA;
+    color: #1A1A1A;
+    font-size: 18px;            /* 学生机分辨率低，字号偏大 */
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 28px 20px;
+    text-align: center;
+  }
+  header h1 { font-size: 32px; letter-spacing: 4px; }
+  header p  { margin-top: 8px; font-size: 16px; color: #D9E2F3; }
+  main {
+    max-width: 1100px;
+    margin: 24px auto 40px;
+    padding: 0 16px;
+  }
+  .group-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--primary);
+    margin: 26px 0 12px;
+    border-left: 6px solid var(--primary);
+    padding-left: 10px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  a.card {
+    display: block;
+    background: #fff;
+    border: 1px solid #8EA9DB;
+    border-radius: 10px;
+    padding: 20px 18px;
+    text-decoration: none;
+    color: #1A1A1A;
+    transition: transform .15s, box-shadow .15s;
+  }
+  a.card:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(31,78,121,.18); }
+  .card .icon { font-size: 34px; }
+  .card h3    { font-size: 20px; margin: 10px 0 6px; color: var(--primary); }
+  .card p     { font-size: 15px; color: var(--muted); line-height: 1.5; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 18px 0 30px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>机房活动站</h1>
+  <p>校内网专属 · 离线可用 · 不占外网带宽</p>
+</header>
+
+<main>
+  <!-- ═══ 教师改这里：把每张卡片的 href 指向真实模块页，改标题和说明即可 ═══ -->
+
+  <div class="group-title">棋类对战</div>
+  <div class="cards">
+    <a class="card" href="chess.html">
+      <div class="icon">&#9822;</div>
+      <h3>中国象棋</h3>
+      <p>双人对弈，也可挑战电脑</p>
+    </a>
+    <a class="card" href="gomoku.html">
+      <div class="icon">&#9878;</div>
+      <h3>五子棋</h3>
+      <p>小学版 15 路 / 挑战版 19 路</p>
+    </a>
+  </div>
+
+  <div class="group-title">益智游戏</div>
+  <div class="cards">
+    <a class="card" href="memory.html">
+      <div class="icon">&#127539;</div>
+      <h3>记忆翻牌</h3>
+      <p>翻牌配对，练专注力</p>
+    </a>
+    <a class="card" href="klotski.html">
+      <div class="icon">&#129514;</div>
+      <h3>数字华容道</h3>
+      <p>滑块拼图，越滑越聪明</p>
+    </a>
+    <a class="card" href="tetris.html">
+      <div class="icon">&#9638;</div>
+      <h3>俄罗斯方块</h3>
+      <p>经典方块，锻炼反应</p>
+    </a>
+    <a class="card" href="game2048.html">
+      <div class="icon">&#10135;</div>
+      <h3>2048</h3>
+      <p>数字合并，挑战高分</p>
+    </a>
+  </div>
+
+  <div class="group-title">学习练习</div>
+  <div class="cards">
+    <a class="card" href="typing.html">
+      <div class="icon">&#9000;</div>
+      <h3>打字练习</h3>
+      <p>测速打字，看看你每分钟多少字</p>
+    </a>
+    <a class="card" href="mental-math.html">
+      <div class="icon">&#128290;</div>
+      <h3>口算比赛</h3>
+      <p>限时口算，自动判分</p>
+    </a>
+    <a class="card" href="mistakes.html">
+      <div class="icon">&#128218;</div>
+      <h3>错题本</h3>
+      <p>答错的题自动收进来</p>
+    </a>
+  </div>
+
+  <div class="group-title">课堂工具</div>
+  <div class="cards">
+    <a class="card" href="rollcall.html">
+      <div class="icon">&#127918;</div>
+      <h3>随机点名</h3>
+      <p>滚动抽取，公平公正</p>
+    </a>
+    <a class="card" href="timer.html">
+      <div class="icon">&#9201;</div>
+      <h3>计时器</h3>
+      <p>课堂活动倒计时</p>
+    </a>
+  </div>
+
+  <!-- ═══ 教师改区结束 ═══ -->
+</main>
+
+<footer>
+  本站部署于校内教师机 · 仅供教学使用 · 遇到打不开请举手告诉老师
+</footer>
+</body>
+</html>
