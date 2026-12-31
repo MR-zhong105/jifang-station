@@ -39,3 +39,11 @@ pip install playwright
 - `site/` + `gh-pages` 分支：机房活动室站点（AI 零代码生成的校内网学习游戏站）。
 - `skill/`：机房活动室技能文件。
 - `radar/`（本目录）：多平台内容雷达，教师素材搜集工作台。
+
+## WorkBuddy 技能包（参赛形态）
+
+本项目已沉淀为 WorkBuddy 技能 **ai-content-radar**：装进 WorkBuddy 后，对助手说「帮我找教学素材 / 跑教育雷达」，助手会自动启动工作台、调用 API 搜索与评分筛选、把选中内容提取进知识库，并直接读回知识库产出教案素材与分析材料——不止给链接，直接给成品。
+
+- **安装**：技能目录放进 `~/.workbuddy/skills/ai-content-radar/`（结构：`SKILL.md` + `scripts/ai-content-radar/`（本目录全部代码）+ `references/`（使用说明、示例输入））。
+- **首次使用**：见 `references/使用说明.md`（3 步上手 + 排障表 + 合规说明）。
+- **参赛闭环**：本目录是开源仓库材料；`SKILL.md` 技能文件作为 WorkBuddy 教师AI应用大赛 Skill 分项提交材料，两个链接互相引用、互为佐证。
