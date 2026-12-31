@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多平台内容雷达 · 发现与收录工作台</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --border: #e1e4e8;
+    --text: #1f2328;
+    --muted: #656d76;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --red: #d1242f;
+    --green: #1a7f37;
+    --orange: #bf8700;
+    --shadow: 0 1px 3px rgba(27,31,36,.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 0 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+  }
+  header {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 { margin: 0; font-size: 19px; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .radar-tabs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .radar-tab {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: 7px 13px; border-radius: 7px; cursor: pointer; font-size: 13px;
+    font-weight: 600; font-family: inherit; display: flex; align-items: center; gap: 7px;
+    transition: .15s;
+  }
+  .radar-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .radar-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .radar-tab .ic {
+    width: 20px; height: 20px; border-radius: 5px; background: var(--accent-soft);
+    color: var(--accent); display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .radar-tab.active .ic { background: rgba(255,255,255,.25); color: #fff; }
+  .radar-desc { color: var(--muted); font-size: 12px; margin-top: 9px; }
+  .source-note { color: var(--green); font-size: 11px; font-weight: 600; }
+  .wrap { max-width: 1500px; margin: 20px auto; padding: 0 20px; }
+  .layout { display: grid; grid-template-columns: 370px 1fr; gap: 18px; align-items: start; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 15px; font-weight: 650; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; font-weight: 600; }
+  input[type=text], input[type=number], select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; font-family: inherit; background: #fff; color: var(--text);
+  }
+  input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; min-height: 26px; }
+  .chip {
+    background: var(--accent-soft); color: var(--accent); border: 1px solid #cfe2ff;
+    border-radius: 14px; padding: 3px 9px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .chip span { cursor: pointer; font-weight: 700; opacity: .7; }
+  .chip span:hover { opacity: 1; color: var(--red); }
+  .checkrow { display: flex; gap: 16px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+  .checkrow label { margin: 0; color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    font-family: inherit; transition: .15s;
+  }
+  .btn:hover { background: #f3f4f6; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.success { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn.success:hover { background: #14632c; }
+  .btn.danger { color: var(--red); }
+  .btn.sm { padding: 4px 9px; font-size: 11.5px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btnrow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .toolbar select { width: auto; padding: 7px 9px; font-size: 12px; }
+  .stat { display: flex; gap: 16px; margin-bottom: 10px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+  .stat b { color: var(--text); font-size: 16px; }
+  .stat-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stat-chip { background: #f0f3f6; color: var(--muted); border-radius: 10px; padding: 2px 9px; font-size: 11px; }
+  .stat-chip b { color: var(--text); }
+  .tablebox { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th { background: #f6f8fa; text-align: left; padding: 9px 10px; font-weight: 650;
+       border-bottom: 1px solid var(--border); position: sticky; top: 0; white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid #eef0f2; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfc; }
+  .title-link { color: var(--text); text-decoration: none; font-weight: 600; display: block; max-width: 430px; }
+  .title-link:hover { color: var(--accent); text-decoration: underline; }
+  .reason { color: var(--muted); font-size: 11px; margin-top: 3px; max-width: 430px; }
+  .via { color: #8250df; font-size: 10.5px; margin-top: 2px; }
+  .tag { font-size: 11px; padding: 2px 7px; border-radius: 10px; font-weight: 600; white-space: nowrap; display: inline-block; }
+  .score { font-weight: 700; white-space: nowrap; }
+  .score.high { color: var(--red); }
+  .score.mid { color: var(--orange); }
+  .score.low { color: var(--muted); }
+  .empty { text-align: center; padding: 46px 20px; color: var(--muted); }
+  .empty .big { font-size: 30px; margin-bottom: 8px; opacity: .5; }
+  .logbox {
+    background: #0d1117; color: #b7c0c9; border-radius: 8px; padding: 12px;
+    font-family: Consolas, "Courier New", monospace; font-size: 11.5px;
+    height: 190px; overflow-y: auto; white-space: pre-wrap; line-height: 1.65;
+  }
+  .resitem { display: flex; gap: 9px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid #eef0f2; font-size: 12.5px; }
+  .resitem:last-child { border-bottom: none; }
+  .ok { color: var(--green); font-weight: 700; }
+  .fail { color: var(--red); font-weight: 700; }
+  .path { color: var(--muted); font-size: 11px; word-break: break-all; }
+  .badge { display: inline-block; background: #f0f3f6; color: var(--muted); border-radius: 10px; padding: 1px 8px; font-size: 11px; margin-left: 6px; }
+  .notice { background: #fffbe6; border: 1px solid #ffe58f; color: #7a5b00; padding: 9px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px; }
+  .pgroup { border-top: 1px dashed var(--border); padding-top: 9px; margin-top: 10px; }
+  .pgroup:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+  .pgroup-title { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .pchecks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .pchecks label { margin: 0; font-size: 12px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .pchecks label:hover { color: var(--accent); }
+  .pchecks .need { color: var(--orange); font-size: 10px; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>多平台内容雷达 <span style="font-size:12px;color:var(--muted);font-weight:400">· 同一套流程，覆盖各大平台与 8 个主题雷达</span></h1>
+    <div class="radar-tabs" id="radarTabs"></div>
+  </div>
+  <span class="badge" id="statusBadge">就绪</span>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+  <!-- 左栏：配置 -->
+  <div>
+    <div class="card">
+      <h2>① 搜索关键词</h2>
+      <div class="chips" id="keywordChips"></div>
+      <input type="text" id="keywordInput" placeholder="输入关键词后回车添加，如：MCP、知识库、提示词">
+      <div class="hint">预设词已填好，可增删。关键词越具体，找到的内容越贴合。</div>
+    </div>
+
+    <div class="card">
+      <h2>② 平台与范围 <span class="badge" id="platCount">0/0</span></h2>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn sm" id="btnPlatAll">全选全部平台</button>
+        <button class="btn sm" id="btnPlatDefault">恢复默认</button>
+        <button class="btn sm" id="btnPlatNone">清空</button>
+      </div>
+      <div id="platformGroups"></div>
+      <label>索引降级引擎（直连受限时自动启用）</label>
+      <select id="indexEngine">
+        <option value="so360">360 搜索（支持 site: 定向，推荐）</option>
+        <option value="bing">必应（全网覆盖好）</option>
+        <option value="baidu">百度（易触发验证码）</option>
+      </select>
+      <div class="checkrow" style="margin-top:10px">
+        <label><input type="checkbox" id="allowFallback" checked> 直连受限时自动降级为搜索引擎索引</label>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div>
+          <label>每个关键词页数</label>
+          <input type="number" id="pages" value="2" min="1" max="10">
+        </div>
+        <div>
+          <label>每平台最多抓取</label>
+          <input type="number" id="maxPer" value="20" min="5" max="100">
+        </div>
+      </div>
+      <label>抖音滚动次数（越多结果越多但越慢）</label>
+      <input type="number" id="scrolls" value="6" min="1" max="30">
+      <div class="checkrow" style="margin-top:10px">
+        <label><input type="checkbox" id="headless"> 抖音后台运行（不弹浏览器窗口）</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="btnDouyinLogin">抖音登录</button>
+        <span class="badge" id="loginBadge">未登录</span>
+        <button class="btn" id="btnBrowserLogin">通用平台登录</button>
+        <span class="badge" id="browserBadge">未登录</span>
+      </div>
+      <div class="hint">小红书、闲鱼、知乎、知网、微博等需登录时，点「通用平台登录」在弹出的 Edge 里扫码/过滑块一次，Cookie 自动保存复用。<strong>不登录也能搜</strong>：会自动走 360 站点索引，并在结果里标明来源。</div>
+    </div>
+
+    <div class="card">
+      <h2>③ 知识库目录</h2>
+      <input type="text" id="kbDir" placeholder="提取的 Markdown 存放位置">
+      <div class="btnrow">
+        <button class="btn" id="btnSaveCfg">保存配置</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>④ 执行</h2>
+      <div class="btnrow">
+        <button class="btn primary" id="btnSearch">开始搜索</button>
+        <button class="btn danger" id="btnStop">停止</button>
+      </div>
+      <div class="hint">结果按「详细度评分」从高到低排列。平台越多耗时越长，建议先勾选 3–5 个平台试跑。</div>
+    </div>
+  </div>
+
+  <!-- 右栏：结果 -->
+  <div>
+    <div class="card">
+      <h2>发现结果</h2>
+      <div class="notice">
+        <span class="source-note">已扩展 33 个平台</span>：B站 / 抖音 / 小红书 / 知乎 / 知网 / 闲鱼 / 微信公众号 / 微博 / 豆瓣 / CSDN / 掘金 / 头条 / 万方 / arXiv / 电商 / 教育官网等。
+        直连受限时自动走搜索引擎站点索引，每条结果均标注「直连 / 站点索引 / 关键词索引」，不伪造来源。先勾选再「提取到知识库」。
+      </div>
+      <div class="stat">
+        <span>共 <b id="statTotal">0</b> 条</span>
+        <span>已选 <b id="statSelected">0</b> 条</span>
+        <span>直连 <b id="statDirect">0</b></span>
+        <span>索引 <b id="statIndex">0</b></span>
+      </div>
+      <div class="stat-chips" id="statChips"></div>
+      <div class="toolbar">
+        <select id="filterPlatform">
+          <option value="all">全部平台</option>
+        </select>
+        <select id="filterScore">
+          <option value="0">全部评分</option>
+          <option value="6">评分≥6（高详细度）</option>
+          <option value="4">评分≥4</option>
+          <option value="2">评分≥2</option>
+        </select>
+        <select id="sortBy">
+          <option value="score">按评分排序</option>
+          <option value="duration">按时长排序</option>
+          <option value="play">按热度排序</option>
+        </select>
+        <input type="text" id="filterText" placeholder="标题筛选…" style="width:180px">
+        <button class="btn" id="btnSelectAll">全选可见</button>
+        <button class="btn" id="btnSelectNone">清空选择</button>
+      </div>
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:38px"></th>
+              <th>标题 / 评分依据 / 来源</th>
+              <th style="width:130px">平台</th>
+              <th style="width:120px">作者</th>
+              <th style="width:80px">时长/日期</th>
+              <th style="width:80px">热度</th>
+              <th style="width:60px">评分</th>
+            </tr>
+          </thead>
+          <tbody id="itemRows"></tbody>
+        </table>
+      </div>
+      <div class="btnrow">
+        <button class="btn success" id="btnExtract">提取选中到知识库</button>
+        <button class="btn" id="btnClear">清空结果</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>运行日志</h2>
+      <div class="logbox" id="logBox"></div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none">
+      <h2>提取结果</h2>
+      <div id="resultList"></div>
+    </div>
+
+    <div class="card">
+      <h2>已收录文件 <span class="badge" id="kbCount">0</span></h2>
+      <div id="kbList" class="hint">尚无文件</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+let KEYWORDS = [];
+let ITEMS = [];
+let SELECTED = new Set();
+let POLLING = null;
+let CURRENT_RADAR = 'ai';
+let RADARS = [];
+let PLATFORM_DEFS = [];
+let GROUP_DEFS = [];
+let SELECTED_PLATFORMS = new Set(['bilibili','douyin']);
+let BROWSER_PROFILE_READY = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pmap = () => Object.fromEntries(PLATFORM_DEFS.map(p => [p.id, p]));
+const pname = k => (pmap()[k] || {}).name || k || '全网';
+
+function radarUrl(path) {
+  return path + (path.includes('?') ? '&' : '?') + 'radar=' + encodeURIComponent(CURRENT_RADAR);
+}
+
+const TAG_COLORS = {
+  bilibili:'#e6f7ff;color:#0b6fa8', douyin:'#fff0f0;color:#c02a2a',
+  xiaohongshu:'#ffeef0;color:#c2185b', zhihu:'#eaf3ff;color:#0b5cad',
+  cnki:'#f0f0ff;color:#4b3fa8', xianyu:'#fff4e5;color:#c05600',
+  wechat:'#e8f8ee;color:#1a7f37', weibo:'#fff1e6;color:#d9480f',
+  gov:'#f0f6ff;color:#1a5fb4', douban:'#eef7e6;color:#3d7a1f',
+  csdn:'#fff0f0;color:#b42318', juejin:'#e8f3ff;color:#0958d9',
+};
+function tagStyle(k) { return (TAG_COLORS[k] || '#f0f3f6;color:#57606a'); }
+
+function renderRadarTabs() {
+  $('radarTabs').innerHTML = RADARS.map(r => `
+    <button class="radar-tab ${r.id === CURRENT_RADAR ? 'active' : ''}" data-id="${esc(r.id)}">
+      <span class="ic">${esc(r.icon)}</span>${esc(r.name)}
+    </button>
+  `).join('') + `<div style="flex-basis:100%"></div>`;
+  const active = RADARS.find(r => r.id === CURRENT_RADAR);
+  if (active) {
+    const desc = document.createElement('div');
+    desc.className = 'radar-desc';
+    desc.textContent = active.description + ' —— 平台范围由左侧勾选决定（支持 33 个平台）';
+    $('radarTabs').appendChild(desc);
+  }
+  $('radarTabs').querySelectorAll('.radar-tab').forEach(btn => {
+    btn.onclick = () => switchRadar(btn.dataset.id);
+  });
+}
+
+function renderPlatformGroups() {
+  $('platformGroups').innerHTML = GROUP_DEFS.map(g => {
+    const rows = PLATFORM_DEFS.filter(p => p.group === g.id);
+    return `<div class="pgroup">
+      <div class="pgroup-title"><span>${esc(g.name)}</span>
+        <button class="btn sm" data-group="${esc(g.id)}">选本组</button>
+      </div>
+      <div class="pchecks">${rows.map(p => `
+        <label title="${esc(p.note || '')}">
+          <input type="checkbox" class="pcheck" value="${esc(p.id)}" ${SELECTED_PLATFORMS.has(p.id)?'checked':''}>
+          ${esc(p.name)}${p.channel === 'browser' ? '<span class="need">登录</span>' : ''}
+        </label>`).join('')}</div>
+    </div>`;
+  }).join('');
+  $('platformGroups').querySelectorAll('.pcheck').forEach(cb => {
+    cb.onchange = () => {
+      cb.checked ? SELECTED_PLATFORMS.add(cb.value) : SELECTED_PLATFORMS.delete(cb.value);
+      updatePlatCount();
+    };
+  });
+  $('platformGroups').querySelectorAll('button[data-group]').forEach(btn => {
+    btn.onclick = () => {
+      GROUP_DEFS.find(g => g.id === btn.dataset.group);
+      PLATFORM_DEFS.filter(p => p.group === btn.dataset.group).forEach(p => SELECTED_PLATFORMS.add(p.id));
+      renderPlatformGroups(); updatePlatCount();
+    };
+  });
+  updatePlatCount();
+}
+function updatePlatCount() {
+  $('platCount').textContent = `${SELECTED_PLATFORMS.size}/${PLATFORM_DEFS.length}`;
+}
+
+async function switchRadar(radarId) {
+  if (POLLING) { clearInterval(POLLING); POLLING = null; }
+  CURRENT_RADAR = radarId;
+  SELECTED.clear();
+  renderRadarTabs();
+  await loadRadarData();
+}
+
+async function loadRadarData() {
+  const cfg = await api('/api/config');
+  applyCfg(cfg);
+  await loadItems();
+  await loadKnowledge();
+  await pollOnce();
+}
+
+function renderChips() {
+  $('keywordChips').innerHTML = KEYWORDS.map((k, i) =>
+    `<span class="chip">${esc(k)}<span data-i="${i}" title="删除">×</span></span>`
+  ).join('');
+  $('keywordChips').querySelectorAll('span[data-i]').forEach(el => {
+    el.onclick = () => { KEYWORDS.splice(Number(el.dataset.i), 1); renderChips(); saveCfg(); };
+  });
+}
+$('keywordInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const v = $('keywordInput').value.trim();
+    if (v && !KEYWORDS.includes(v)) { KEYWORDS.push(v); renderChips(); saveCfg(); }
+    $('keywordInput').value = '';
+  }
+});
+
+function collectCfg() {
+  return {
+    keywords: KEYWORDS,
+    platforms: [...SELECTED_PLATFORMS],
+    index_engine: $('indexEngine').value,
+    allow_fallback: $('allowFallback').checked,
+    pages_per_keyword: Number($('pages').value) || 2,
+    max_per_keyword: Number($('maxPer').value) || 20,
+    douyin_scrolls: Number($('scrolls').value) || 6,
+    douyin_headless: $('headless').checked,
+    kb_dir: $('kbDir').value.trim()
+  };
+}
+function applyCfg(cfg) {
+  KEYWORDS = cfg.keywords || [];
+  renderChips();
+  SELECTED_PLATFORMS = new Set((cfg.platforms || ['bilibili','douyin']).filter(id => pmap()[id]));
+  renderPlatformGroups();
+  $('indexEngine').value = cfg.index_engine || 'so360';
+  $('allowFallback').checked = cfg.allow_fallback !== false;
+  $('pages').value = cfg.pages_per_keyword ?? 2;
+  $('maxPer').value = cfg.max_per_keyword ?? 20;
+  $('scrolls').value = cfg.douyin_scrolls ?? 6;
+  $('headless').checked = !!cfg.douyin_headless;
+  $('kbDir').value = cfg.kb_dir || '';
+}
+async function saveCfg() {
+  await fetch(radarUrl('/api/config'), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(collectCfg())});
+}
+$('btnSaveCfg').onclick = async () => { await saveCfg(); alert('配置已保存'); };
+$('btnPlatAll').onclick = () => { PLATFORM_DEFS.forEach(p => SELECTED_PLATFORMS.add(p.id)); renderPlatformGroups(); };
+$('btnPlatDefault').onclick = () => { SELECTED_PLATFORMS = new Set(['bilibili','douyin']); renderPlatformGroups(); };
+$('btnPlatNone').onclick = () => { SELECTED_PLATFORMS.clear(); renderPlatformGroups(); };
+
+async function api(path, opts) {
+  const r = await fetch(radarUrl(path), opts);
+  return r.json();
+}
+
+function fmtNum(n) {
+  n = Number(n) || 0;
+  if (n >= 10000) return (n/10000).toFixed(1) + '万';
+  return String(n);
+}
+function scoreClass(s) { return s >= 6 ? 'high' : (s >= 4 ? 'mid' : 'low'); }
+
+function syncPlatformFilter() {
+  const sel = $('filterPlatform');
+  const prev = sel.value;
+  const present = [...new Set(ITEMS.map(i => i.platform).filter(Boolean))];
+  sel.innerHTML = `<option value="all">全部平台 (${present.length})</option>` +
+    present.map(k => `<option value="${esc(k)}">仅${esc(pname(k))}</option>`).join('');
+  sel.value = present.includes(prev) ? prev : 'all';
+}
+
+function visibleItems() {
+  const p = $('filterPlatform').value;
+  const min = Number($('filterScore').value) || 0;
+  const q = $('filterText').value.trim().toLowerCase();
+  let rows = ITEMS.filter(it =>
+    (p === 'all' || it.platform === p) &&
+    (it.score || 0) >= min &&
+    (!q || (it.title || '').toLowerCase().includes(q))
+  );
+  const sort = $('sortBy').value;
+  rows.sort((a,b) => {
+    if (sort === 'duration') return (b.duration_sec||0) - (a.duration_sec||0);
+    if (sort === 'play') return (b.play||0) - (a.play||0);
+    return (b.score||0) - (a.score||0);
+  });
+  return rows;
+}
+
+function renderTable() {
+  const rows = visibleItems();
+  $('statTotal').textContent = ITEMS.length;
+  $('statSelected').textContent = SELECTED.size;
+  $('statDirect').textContent = ITEMS.filter(i => i.via !== 'search_index').length;
+  $('statIndex').textContent = ITEMS.filter(i => i.via === 'search_index').length;
+  const counts = {};
+  ITEMS.forEach(i => { const k = i.platform || 'web'; counts[k] = (counts[k]||0)+1; });
+  $('statChips').innerHTML = Object.entries(counts)
+    .sort((a,b) => b[1]-a[1])
+    .map(([k,v]) => `<span class="stat-chip">${esc(pname(k))} <b>${v}</b></span>`).join('');
+  syncPlatformFilter();
+
+  if (!rows.length) {
+    $('itemRows').innerHTML = `<tr><td colspan="7"><div class="empty"><div class="big">◎</div>${ITEMS.length ? '没有符合条件的条目' : '尚无结果，点击左侧「开始搜索」'}</div></td></tr>`;
+    return;
+  }
+  $('itemRows').innerHTML = rows.map(it => `
+    <tr>
+      <td><input type="checkbox" class="rowcheck" value="${esc(it.id)}" ${SELECTED.has(it.id)?'checked':''}></td>
+      <td>
+        <a class="title-link" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+        <div class="reason">${esc(it.score_reason || '')}</div>
+        ${it.via_note ? `<div class="via">来源：${esc(it.via_note)}</div>` : ''}
+      </td>
+      <td><span class="tag" style="background:${tagStyle(it.platform)}">${esc(it.platform_name || pname(it.platform))}</span></td>
+      <td>${esc(it.author || '—')}</td>
+      <td>${esc(it.duration_text || it.pubdate_text || '—')}</td>
+      <td>${fmtNum(it.play) || '—'}</td>
+      <td><span class="score ${scoreClass(it.score||0)}">${it.score ?? 0}</span></td>
+    </tr>
+  `).join('');
+  $('itemRows').querySelectorAll('.rowcheck').forEach(cb => {
+    cb.onchange = () => { cb.checked ? SELECTED.add(cb.value) : SELECTED.delete(cb.value); $('statSelected').textContent = SELECTED.size; };
+  });
+}
+['filterPlatform','filterScore','sortBy','filterText'].forEach(id => $(id).addEventListener('input', renderTable));
+
+$('btnSelectAll').onclick = () => { visibleItems().forEach(i => SELECTED.add(i.id)); renderTable(); };
+$('btnSelectNone').onclick = () => { SELECTED.clear(); renderTable(); };
+
+async function loadItems() {
+  ITEMS = await api('/api/items');
+  renderTable();
+}
+
+async function loadKnowledge() {
+  const files = await api('/api/knowledge');
+  $('kbCount').textContent = files.length;
+  $('kbList').innerHTML = files.length
+    ? files.map(f => `<div style="padding:3px 0">📄 ${esc(f.name)} <span style="color:#8b949e">(${(f.size/1024).toFixed(1)} KB)</span></div>`).join('')
+    : '尚无文件';
+}
+
+function renderResults(list) {
+  if (!list || !list.length) { $('resultCard').style.display = 'none'; return; }
+  $('resultCard').style.display = 'block';
+  $('resultList').innerHTML = list.map(r => `
+    <div class="resitem">
+      <span class="${r.ok ? 'ok' : 'fail'}">${r.ok ? '✓' : '✗'}</span>
+      <div style="flex:1">
+        <div>${esc(r.title)} <span class="badge">${esc(r.message)}</span></div>
+        ${r.path ? `<div class="path">${esc(r.path)}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderStatus(s) {
+  const map = {idle:'就绪', searching:'搜索中…', extracting:'提取中…', done:'完成'};
+  $('statusBadge').textContent = map[s.status] || s.status;
+  $('loginBadge').textContent = s.douyin_logged_in ? '已登录' : (s.login_status === 'running' ? '扫码中…' : '未登录');
+  $('loginBadge').style.color = s.douyin_logged_in ? '#1a7f37' : '';
+  $('browserBadge').textContent = s.browser_login_status === 'running' ? '请完成登录…' : (BROWSER_PROFILE_READY ? '配置已就绪' : '未登录');
+  $('logBox').textContent = (s.logs || []).join('\n');
+  $('logBox').scrollTop = $('logBox').scrollHeight;
+  renderResults(s.extract_results);
+  const busy = s.status === 'searching' || s.status === 'extracting';
+  $('btnSearch').disabled = busy;
+  $('btnExtract').disabled = busy;
+  $('btnDouyinLogin').disabled = s.login_status === 'running';
+  $('btnBrowserLogin').disabled = s.browser_login_status === 'running';
+  if (POLLING && !busy) { clearInterval(POLLING); POLLING = null; loadItems(); loadKnowledge(); }
+}
+async function pollOnce() {
+  const s = await api('/api/status');
+  renderStatus(s);
+}
+function startPolling() {
+  if (!POLLING) POLLING = setInterval(pollOnce, 1000);
+  pollOnce();
+}
+
+$('btnSearch').onclick = async () => {
+  if (!SELECTED_PLATFORMS.size) { alert('请至少勾选一个平台'); return; }
+  await saveCfg();
+  await api('/api/search', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({config:collectCfg()})});
+  startPolling();
+};
+$('btnExtract').onclick = async () => {
+  if (!SELECTED.size) { alert('请先勾选要提取的条目'); return; }
+  await saveCfg();
+  await api('/api/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ids:[...SELECTED]})});
+  startPolling();
+};
+$('btnDouyinLogin').onclick = async () => {
+  if (!confirm('将弹出 Edge 浏览器窗口，请用手机抖音 APP 扫码登录。登录完成后窗口会自动关闭。\n\n开始吗？')) return;
+  await api('/api/douyin-login', {method:'POST'});
+  startPolling();
+};
+$('btnBrowserLogin').onclick = async () => {
+  if (!confirm('将打开小红书 / 闲鱼 / 知乎 / 知网 等站点，请在弹出的 Edge 窗口中完成登录或滑块验证。\n完成后直接关闭该窗口即可，登录态会自动保存复用。\n\n开始吗？')) return;
+  await api('/api/browser-login', {method:'POST'});
+  startPolling();
+};
+$('btnStop').onclick = async () => { await api('/api/stop', {method:'POST'}); };
+$('btnClear').onclick = async () => {
+  if (!confirm('清空当前结果列表？不会删除已提取的知识库文件。')) return;
+  await api('/api/clear', {method:'POST'});
+  SELECTED.clear(); ITEMS = []; renderTable();
+};
+
+(async function init() {
+  const pdefs = await api('/api/platforms');
+  GROUP_DEFS = pdefs.groups;
+  PLATFORM_DEFS = pdefs.platforms;
+  BROWSER_PROFILE_READY = !!pdefs.browser_profile_ready;
+  RADARS = await api('/api/radars');
+  renderRadarTabs();
+  const cfg = await api('/api/config');
+  applyCfg(cfg);
+  await loadItems();
+  await loadKnowledge();
+  await pollOnce();
+})();
+</script>
+</body>
+</html>
